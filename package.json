@@ -1,0 +1,13 @@
+{
+  "name": "print-media-tests",
+  "private": true,
+  "scripts": {
+    "render": "quarto render",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}

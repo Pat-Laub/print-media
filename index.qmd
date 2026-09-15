@@ -1,0 +1,30 @@
+---
+title: "Print media"
+subtitle: "Every replacement route in one deck"
+---
+
+## Explicit replacement
+
+![](images/chart.png){#live-chart print-src="images/chart-print.png" print-alt="A still of the chart" width="60%"}
+
+## Sidecar replacement
+
+![](images/spinner.gif){#live-spinner}
+
+## Sidecar opted out
+
+![](images/spinner.gif){#opted-out print-replace="false"}
+
+## Block content
+
+::: {#live-block print-src="images/demo-print.png" print-alt="A still of the demo"}
+<div class="fixture-widget">A live widget the print view cannot show.</div>
+:::
+
+## Inline content
+
+Text around [a live badge]{#live-badge print-src="images/badge-print.png" print-alt="A still badge"} in a sentence.
+
+## YouTube
+
+{{< video https://www.youtube.com/embed/dQw4w9WgXcQ?start=42 width="800" height="500" >}}

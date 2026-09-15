@@ -1,0 +1,9 @@
+---
+title: "Sidecars only"
+---
+
+## No print attributes anywhere
+
+![](images/spinner.gif){#live-spinner}
+
+![](images/chart.png){#no-sidecar}

@@ -1,0 +1,19 @@
+project:
+  type: default
+  output-dir: docs
+  render:
+    - index.qmd
+    - sidecar.qmd
+
+# The fixture decks the tests measure. `index.qmd` exercises every replacement
+# route; `sidecar.qmd` renders the same images with no `print-src` anywhere, so
+# the zero-QMD-change convention is tested on its own.
+format:
+  revealjs:
+    output-ext: "slides.html"
+    embed-resources: false
+    slide-number: c/t
+    preview-links: false
+
+filters:
+  - print-media
