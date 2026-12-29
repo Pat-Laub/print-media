@@ -2,7 +2,11 @@ const { test, expect } = require('@playwright/test');
 
 const deck = '/docs/index.slides.html';
 
-async function open(page, url) {
+// Stands in for YouTube, which has no large thumbnail of some videos.
+async function open(page, url, largeThumbnail = { path: 'images/chart.png' }) {
+  await page.route('https://www.youtube.com/**', route => route.fulfill({ contentType: 'text/html', body: '' }));
+  await page.route('https://i.ytimg.com/**', route => route.fulfill(
+    route.request().url().endsWith('/maxresdefault.jpg') ? largeThumbnail : { path: 'images/chart.png' }));
   await page.goto(url);
   await page.waitForFunction(() => document.documentElement.classList.contains('print-media-ready'));
 }
@@ -50,8 +54,19 @@ test.describe('print view', () => {
     await open(page, deck + '?print-pdf');
     const link = page.locator('.print-media-youtube a');
     await expect(link).toHaveAttribute('href', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s');
-    await expect(link.locator('img')).toHaveAttribute('src', /i\.ytimg\.com\/vi\/dQw4w9WgXcQ\//);
+    await expect(link.locator('img')).toHaveAttribute('src', 'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg');
   });
+
+  for (const [what, answer] of [
+    ['is missing', { status: 404 }],
+    ['is a small grey placeholder', { path: 'images/badge-print.png' }]
+  ]) {
+    test(`a YouTube still uses the smaller thumbnail when the large one ${what}`, async ({ page }) => {
+      await open(page, deck + '?print-pdf', answer);
+      await expect(page.locator('.print-media-youtube img'))
+        .toHaveAttribute('src', 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+    });
+  }
 });
 
 test.describe('sidecars', () => {
