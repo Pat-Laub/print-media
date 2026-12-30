@@ -1,49 +1,53 @@
 # print-media
 
-A Quarto **filter extension** that swaps a still image in for animated or
-interactive reveal.js content when the deck is opened with `?print-pdf` or
-`?view=print`, so the exported PDF shows something other than a blank frame.
+Choose what your animations and videos look like when you save your slides as a PDF.
 
-Quarto's bundled Lua runtime plus browser JavaScript and CSS is all it uses: no
-Python, ffmpeg, Node.js, media decoder, or build-time network request.
+![An animated chart on a slide, its blank first frame in a PDF, and the finished chart with print-media](images/demo.gif)
 
-## Using it
+A PDF can't play a GIF or a video, so you often get an empty first frame. With this extension,
+you pick a still picture to print instead. The slides themselves don't change.
+
+## Getting started
+
+In your project's folder, run
+
+```sh
+quarto add Pat-Laub/print-media
+```
+
+and add it to the top of your reveal.js slides:
 
 ```yaml
 filters:
   - print-media
 ```
 
-The extension registers itself `at: post-render`, so it sees the iframes and
-video markup Quarto's own shortcodes expand to rather than the unexpanded
-shortcodes. A `{{< video >}}` pointing at YouTube is invisible to the filter
-otherwise.
+Then say which picture to print, in any of these ways.
 
-## Images, GIFs, and image-style videos
-
-Add `print-src` to the existing image:
+### A GIF or picture
 
 ```markdown
 ![](animation.gif){print-src="images/animation-print.png"}
 ```
 
-The original remains visible in the live deck. The supplied image appears in
-print mode and retains the original element's size, position, and classes.
+The still takes the size and position of the original.
 
-For zero-QMD-change replacements, place a sidecar beside the original:
+### Without changing your slides
+
+Put a picture with a matching name beside the original, and it is used automatically:
 
 ```text
 images/animation.gif
 images/animation.print.png
 ```
 
-Supported sidecars, in priority order, are `.print.png`, `.print.jpg`,
-`.print.jpeg`, `.print.webp`, and `.print.svg`. Explicit `print-src` wins. Use
-`print-replace="false"` to ignore a sidecar for one element.
+It can be a `.print.png`, `.print.jpg`, `.print.jpeg`, `.print.webp` or `.print.svg`, and is
+picked in that order. A `print-src` comes first. To ignore the file for one picture, add
+`print-replace="false"`.
 
-## Arbitrary block content
+### Videos, plots and anything else
 
-Wrap a video shortcode, iframe, Plotly output, or custom component:
+Wrap it:
 
 ```markdown
 ::: {print-src="images/demo-print.png" print-alt="Static view of the demo"}
@@ -51,56 +55,18 @@ Wrap a video shortcode, iframe, Plotly output, or custom component:
 :::
 ```
 
-The wrapper's complete contents are replaced in print mode. The same attribute
-also works on an inline span.
+This works within a sentence too, as `[words]{print-src="..."}`.
 
-YouTube iframes are handled automatically with YouTube's remote thumbnail and
-remain linked to the original video, at the `start=` time if the embed has one.
+### YouTube
 
-## Layout
+There is nothing to do. The PDF shows the video's thumbnail, linked to the video.
 
-```
-_extensions/Pat-Laub/print-media/
-    _extension.yml      the filter, registered post-render
-    print-media.lua     the replacement routes, run over the rendered document
-    print-media.js      the DOM swap for images, and YouTube thumbnail fallback
-    print-media.css     what the print view shows and what it hides
-index.qmd               the fixture deck, one slide per replacement route
-sidecar.qmd             the same images with no print attributes in the qmd
-tests/                  Playwright, across chromium, firefox and webkit
-```
+## Making the PDF
 
-## How the swap happens
+Add `?print-pdf` to the address of your slides, and print from the browser. `?view=print` works
+as well.
 
-The Lua filter emits both the live element and the still, wrapped in
-`.print-media`, and CSS shows one or the other: reveal.js puts `.print-pdf` on
-`<html>` for both `?print-pdf` and `?view=print`.
+If a script does this for you, have it wait for `window.printMediaReady`, a promise that
+resolves once the stills have loaded.
 
-Images are the exception. Their pair is built in the browser instead, after
-Quarto has finalized figures, captions, `r-stretch` and video markup, so the
-original QMD semantics survive: the filter only marks the image
-`.print-media-source` and `print-media.js` does the wrapping.
-
-`print-media.js` resolves `window.printMediaReady` and adds
-`print-media-ready` to `<html>` once every still has loaded or failed. An
-export script waits on that promise before printing, and the Playwright tests
-use it as their ready signal.
-
-## Testing
-
-```sh
-npm install
-npx playwright install chromium firefox webkit
-npm run render
-npm test
-```
-
-## Releasing
-
-Raise the version in `_extension.yml` and commit it, then run `release-extension`,
-which tags the extension's folder on its own as `vX.Y.Z`. Projects pick the release up
-with `update-extensions`, and add it the first time with
-
-```sh
-git subtree add --prefix=_extensions/Pat-Laub/print-media <repo> <tag> --squash
-```
+Working on print-media itself? See [DEVELOPING.md](DEVELOPING.md).
