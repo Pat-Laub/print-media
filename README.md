@@ -97,9 +97,9 @@ npm test
 
 ## Releasing
 
-`scripts/release-extension.sh` publishes the contents of
-`_extensions/Pat-Laub/print-media` onto a `dist` branch, tagged `vX.Y.Z` after the
-version in `_extension.yml`, so consumers vendor the payload alone:
+Raise the version in `_extension.yml` and commit it, then run `release-extension`,
+which tags the extension's folder on its own as `vX.Y.Z`. Projects pick the release up
+with `update-extensions`, and add it the first time with
 
 ```sh
 git subtree add --prefix=_extensions/Pat-Laub/print-media <repo> <tag> --squash
