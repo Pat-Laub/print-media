@@ -97,9 +97,9 @@ npm test
 
 ## Releasing
 
-`scripts/release-extension.sh <tag>` publishes the contents of
-`_extensions/Pat-Laub/print-media` onto a `dist` branch, so consumers vendor the
-payload alone:
+`scripts/release-extension.sh` publishes the contents of
+`_extensions/Pat-Laub/print-media` onto a `dist` branch, tagged `vX.Y.Z` after the
+version in `_extension.yml`, so consumers vendor the payload alone:
 
 ```sh
 git subtree add --prefix=_extensions/Pat-Laub/print-media <repo> <tag> --squash
